@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlmaPrompt Studio</title>
+<meta name="description" content="Generador profesional de prompts para IA de imagen, optimizado para impresión.">
+<meta name="theme-color" content="#0b0c0f">
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">{ }</span>
+      <span class="brand-name">AlmaPrompt <strong>Studio</strong></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button class="tab is-active" data-tab="generator" role="tab" aria-selected="true">Generador</button>
+      <button class="tab" data-tab="history" role="tab" aria-selected="false">Historial</button>
+      <button class="tab" data-tab="favorites" role="tab" aria-selected="false">Favoritos</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="btnExport" class="icon-btn" title="Exportar JSON" aria-label="Exportar JSON">⭳</button>
+      <button id="btnImport" class="icon-btn" title="Importar JSON" aria-label="Importar JSON">⭱</button>
+      <input type="file" id="fileImport" accept="application/json" hidden>
+    </div>
+  </header>
+
+  <!-- ===================== GENERATOR VIEW ===================== -->
+  <main class="view is-active" id="view-generator">
+    <section class="panel form-panel">
+      <h2 class="panel-title">Construye tu prompt</h2>
+
+      <div class="field">
+        <label for="inputSubject">Sujeto</label>
+        <textarea id="inputSubject" rows="2" placeholder="Ej: un lobo alfa aullando bajo la luna, mirada intensa"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="inputDetails">Detalles extra</label>
+        <textarea id="inputDetails" rows="2" placeholder="Ej: textura de pelaje detallada, fondo oscuro degradado"></textarea>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="selectProduct">Producto</label>
+          <select id="selectProduct">
+            <option value="dtf">Camiseta DTF</option>
+            <option value="sublimation">Taza sublimación</option>
+            <option value="uvdtf">UV DTF</option>
+            <option value="laser">Grabado láser</option>
+            <option value="aluminum">Cuadro aluminio</option>
+            <option value="puzzle">Puzzle</option>
+            <option value="cap">Gorra</option>
+            <option value="sticker">Sticker</option>
+            <option value="phonecase">Funda móvil</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selectStyle">Estilo</label>
+          <select id="selectStyle">
+            <option value="cinematic">Cinematic</option>
+            <option value="streetwear">Streetwear</option>
+            <option value="anime">Anime</option>
+            <option value="cartoon">Cartoon</option>
+            <option value="vintage">Vintage</option>
+            <option value="luxury">Luxury</option>
+            <option value="cyberpunk">Cyberpunk</option>
+            <option value="darkfantasy">Dark Fantasy</option>
+            <option value="minimal">Minimalista</option>
+            <option value="photoreal">Fotorealista</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selectAI">Modelo de IA</label>
+          <select id="selectAI">
+            <option value="chatgpt">ChatGPT Image</option>
+            <option value="midjourney">Midjourney</option>
+            <option value="flux">Flux</option>
+            <option value="imagen">Imagen</option>
+            <option value="sdxl">Stable Diffusion</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="btnGenerate" class="btn-primary">Generar prompt</button>
+    </section>
+
+    <section class="panel result-panel">
+      <div class="result-header">
+        <h2 class="panel-title">Resultado</h2>
+        <div class="result-actions">
+          <button id="btnCopy" class="icon-btn" title="Copiar">⧉</button>
+          <button id="btnFavorite" class="icon-btn" title="Marcar favorito">☆</button>
+          <button id="btnSave" class="icon-btn" title="Guardar en historial">＋</button>
+        </div>
+      </div>
+
+      <div class="block-trace" id="blockTrace" aria-hidden="true"></div>
+
+      <pre id="promptOutput" class="prompt-output" placeholder="Tu prompt aparecerá aquí…"></pre>
+
+      <p class="hint">El prompt se optimiza automáticamente para impresión y para el modelo de IA elegido.</p>
+    </section>
+  </main>
+
+  <!-- ===================== HISTORY VIEW ===================== -->
+  <main class="view" id="view-history">
+    <section class="panel list-panel">
+      <div class="list-header">
+        <h2 class="panel-title">Historial</h2>
+        <input type="search" id="searchHistory" placeholder="Buscar en el historial…">
+      </div>
+      <div id="historyList" class="prompt-list"></div>
+      <p class="empty-state" id="historyEmpty">Aún no has guardado ningún prompt.</p>
+    </section>
+  </main>
+
+  <!-- ===================== FAVORITES VIEW ===================== -->
+  <main class="view" id="view-favorites">
+    <section class="panel list-panel">
+      <div class="list-header">
+        <h2 class="panel-title">Favoritos</h2>
+        <input type="search" id="searchFavorites" placeholder="Buscar en favoritos…">
+      </div>
+      <div id="favoritesList" class="prompt-list"></div>
+      <p class="empty-state" id="favoritesEmpty">Marca un prompt con ☆ para verlo aquí.</p>
+    </section>
+  </main>
+
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<template id="promptCardTemplate">
+  <article class="prompt-card">
+    <header class="prompt-card-head">
+      <span class="pill pill-product"></span>
+      <span class="pill pill-style"></span>
+      <span class="pill pill-ai"></span>
+    </header>
+    <p class="prompt-card-text"></p>
+    <footer class="prompt-card-foot">
+      <span class="prompt-card-date"></span>
+      <div class="prompt-card-actions">
+        <button class="icon-btn btn-copy" title="Copiar">⧉</button>
+        <button class="icon-btn btn-fav" title="Favorito">☆</button>
+        <button class="icon-btn btn-del" title="Eliminar">✕</button>
+      </div>
+    </footer>
+  </article>
+</template>
+
+<script src="db.js"></script>
+<script src="promptEngine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
